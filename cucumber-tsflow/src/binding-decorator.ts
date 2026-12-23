@@ -346,6 +346,10 @@ function bindHook(stepBinding: StepBinding): void {
     value: stepBinding.argsLength,
   });
 
+  const hookOptions: CucumberHookOptions = {
+    timeout: stepBinding.timeout,
+    ...(stepBinding.hookOptions ?? {}),
+  };
   const bindingOptions: CucumberHookOptions = {
     timeout: stepBinding.timeout,
     tags: stepBinding.tag === DEFAULT_TAG ? undefined : stepBinding.tag,
@@ -362,16 +366,16 @@ function bindHook(stepBinding: StepBinding): void {
       After(bindingOptions, bindingFunc);
       break;
     case StepBindingFlags.beforeAll:
-      BeforeAll(globalBindFunc);
+      BeforeAll(hookOptions, globalBindFunc);
       break;
     case StepBindingFlags.beforeStep:
-      BeforeStep(bindingFunc);
+      BeforeStep(bindingOptions, bindingFunc);
       break;
     case StepBindingFlags.afterStep:
-      AfterStep(bindingFunc);
+      AfterStep(bindingOptions, bindingFunc);
       break;
     case StepBindingFlags.afterAll:
-      AfterAll(globalBindFunc);
+      AfterAll(hookOptions, globalBindFunc);
       break;
   }
 }
