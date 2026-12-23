@@ -246,3 +246,63 @@ Feature: Support for Cucumber hooks
             ..two
             one
             """
+
+    Scenario: Binding a beforeAll hook with a timeout
+        Given a file named "features/a.feature" with:
+            """feature
+            Feature: Feature
+                Scenario: example
+                    Given a step
+            """
+        And a file named "step_definitions/steps.ts" with:
+            """ts
+            import {binding, given, beforeAll} from 'cucumber-tsflow';
+
+            @binding()
+            class Steps {
+                @beforeAll({ timeout: 100 })
+                public static async hook() {
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+
+                @given("a step")
+                public given() {
+                    console.log('step exec');
+                }
+            }
+
+            export = Steps;
+            """
+        When I run cucumber-js
+        Then it fails
+        And the output contains "function timed out, ensure the promise resolves within 100 milliseconds"
+
+    Scenario: Binding an afterAll hook with a timeout
+        Given a file named "features/a.feature" with:
+            """feature
+            Feature: Feature
+                Scenario: example
+                    Given a step
+            """
+        And a file named "step_definitions/steps.ts" with:
+            """ts
+            import {binding, given, afterAll} from 'cucumber-tsflow';
+
+            @binding()
+            class Steps {
+                @afterAll({ timeout: 100 })
+                public static async hook() {
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+
+                @given("a step")
+                public given() {
+                    console.log('step exec');
+                }
+            }
+
+            export = Steps;
+            """
+        When I run cucumber-js
+        Then it fails
+        And the output contains "function timed out, ensure the promise resolves within 100 milliseconds"
